@@ -2,7 +2,7 @@
 # BETA-REPORTER-001: one-click "Report an issue" for internal beta staff.
 #
 # Runs from the PUBLISHED dist: the stub installed on the staff PC
-# (tools/beta-reporter/Start-BetaReporter.ps1) downloads the dist, verifies every
+# (tools/NO4 beta-reporter/Start-BetaReporter.ps1) downloads the dist, verifies every
 # file against manifest.json, and runs this script from its local copy. So this
 # file, the collectors and the upload config update with every push to main;
 # only the stub stays fixed on the PC.
