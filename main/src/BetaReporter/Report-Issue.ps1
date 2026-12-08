@@ -45,7 +45,7 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 
-$script:Title = 'Report an issue - NO testing team'
+$script:Title = 'Report issue - NO4 Beta Testing'
 
 function Show-BetaMessage {
     param([string]$Text, [System.Windows.Forms.MessageBoxIcon]$Icon = [System.Windows.Forms.MessageBoxIcon]::Information)
@@ -111,7 +111,7 @@ try {
         Import-Module (Join-Path $modulesDir "$m.psm1") -Force -Global -ErrorAction Stop
     }
 } catch {
-    Show-BetaMessage -Text "The issue reporter could not start:`n$($_.Exception.Message)`n`nPlease tell the testing team." -Icon Error
+    Show-BetaMessage -Text "The issue reporter could not start:`n$($_.Exception.Message)`n`nPlease tell the Testing Team." -Icon Error
     return
 }
 
@@ -127,10 +127,9 @@ $consent.TopMost = $true
 $cPanel = New-BetaPanel -Pad 14
 $consent.Controls.Add($cPanel)
 
-$cPanel.Controls.Add((New-BetaLabel -Bold -Text 'Send an issue report to the NO testing team?'))
-$cPanel.Controls.Add((New-BetaLabel -Text 'This collects diagnostic information from this computer and takes a screenshot of your whole screen (all monitors).'))
-$cPanel.Controls.Add((New-BetaLabel -Bold -Text 'Before you continue: leave the error message open, and make sure no client names or other personal information are visible on screen.'))
-$cPanel.Controls.Add((New-BetaLabel -Text 'Client session files are never collected.' -Bottom 14))
+$cPanel.Controls.Add((New-BetaLabel -Text 'You will now collect information about the issue and send it to the Testing Team.'))
+$cPanel.Controls.Add((New-BetaLabel -Bold -Text 'Please leave any error messages open and make sure no personal information is visible on screen.'))
+$cPanel.Controls.Add((New-BetaLabel -Text 'The screenshot covers your whole screen (all monitors). Client session files are never collected.' -Bottom 14))
 $cPanel.Controls.Add((New-BetaLabel -Text 'What were you doing when it happened? (optional)' -Bottom 4))
 
 $txtNote = New-Object System.Windows.Forms.TextBox
@@ -143,7 +142,7 @@ $txtNote.Margin = New-Object System.Windows.Forms.Padding(0, 0, 0, 14)
 $cPanel.Controls.Add($txtNote)
 
 $cButtons = New-BetaPanel -Direction 'LeftToRight'
-$btnWith    = New-BetaButton -Text 'Take screenshot and send' -Result ([System.Windows.Forms.DialogResult]::Yes)
+$btnWith    = New-BetaButton -Text 'Include screenshot and send' -Result ([System.Windows.Forms.DialogResult]::Yes)
 $btnWithout = New-BetaButton -Text 'Send without screenshot' -Result ([System.Windows.Forms.DialogResult]::No)
 $btnCancel  = New-BetaButton -Text 'Cancel' -Result ([System.Windows.Forms.DialogResult]::Cancel)
 $cButtons.Controls.AddRange(@($btnWith, $btnWithout, $btnCancel))
@@ -244,7 +243,7 @@ $bundle = New-WinConfigSupportBundle -CaseId $caseId -ProgressCallback $progress
 # -----------------------------------------------------------------------------
 $upload = $null
 if ($bundle.ZipPath -and -not $NoUpload) {
-    $pStatus.Text = 'Sending to the testing team...'
+    $pStatus.Text = 'Sending to the Testing Team...'
     $pBar.Value = $pBar.Maximum
     [System.Windows.Forms.Application]::DoEvents()
     try {
@@ -284,7 +283,7 @@ if ($bundle.ZipPath -and -not $uploaded) {
 # 5. Result: the name to paste, already on the clipboard
 # -----------------------------------------------------------------------------
 if (-not $zipName) {
-    Show-BetaMessage -Icon Error -Text "The report could not be created.`n$($bundle.Error)`n`nPlease tell the testing team what happened."
+    Show-BetaMessage -Icon Error -Text "The report could not be created.`n$($bundle.Error)`n`nPlease tell the Testing Team what happened."
     Remove-Item -LiteralPath $workDir -Recurse -Force -ErrorAction SilentlyContinue
     return
 }
@@ -298,13 +297,13 @@ $dPanel = New-BetaPanel -Pad 14
 $done.Controls.Add($dPanel)
 
 if ($uploaded) {
-    $dPanel.Controls.Add((New-BetaLabel -Bold -Text 'Report sent to the testing team.'))
-    $msg = if ($copied) { 'The report name below is already copied. Paste it (Ctrl+V) into your message to the testing team.' } else { 'Copy the report name below and paste it into your message to the testing team.' }
+    $dPanel.Controls.Add((New-BetaLabel -Bold -Text 'Report sent to the Testing Team. Thank you!'))
+    $msg = if ($copied) { 'The report name below is already copied. Paste it (Ctrl+V) into your message to the Testing Team.' } else { 'Copy the report name below and paste it into your message to the Testing Team.' }
     $dPanel.Controls.Add((New-BetaLabel -Text $msg))
 } else {
     $dPanel.Controls.Add((New-BetaLabel -Bold -Text 'The report could NOT be sent.'))
     $where = if ($savedPath) { "It was saved here instead:`n$savedPath" } else { "It is here:`n$($bundle.ZipPath)" }
-    $dPanel.Controls.Add((New-BetaLabel -Text "$where`n`nPlease send that file to the testing team, together with the name below."))
+    $dPanel.Controls.Add((New-BetaLabel -Text "$where`n`nPlease send that file to the Testing Team, together with the name below."))
 }
 if (-not $shot.requested) {
     $dPanel.Controls.Add((New-BetaLabel -Text 'No screenshot was included.'))

@@ -1,8 +1,4 @@
 {
-  "schema_version": "2.0",
-  "build_id": "48141439470-1",
-  "timestamp": "2026-12-08T19:23:29.0136641Z",
-  "source_ref": "783101d4d83cce2f9fa7dbe2d3263bd78a44659e",
   "artifacts": [
     {
       "size": 2001,
@@ -55,9 +51,9 @@
       "sha256": "5beaeb279faa19fcad4a2f8558b5cb308694b798a62f8977e04dcbf645784f54"
     },
     {
-      "size": 15833,
+      "size": 15733,
       "path": "src/BetaReporter/Report-Issue.ps1",
-      "sha256": "827b39c60debe7bb15405c2e5fd5d8c47370ab7026f4fbdc5f17b4ab6439b351"
+      "sha256": "1116a4b9e39833ee192d46eb1e541f4623c84a58854f03f69791eb1ef362e5ef"
     },
     {
       "size": 8421,
@@ -186,5 +182,9 @@
     }
   ],
   "event": "push",
-  "branch": "main"
+  "source_ref": "a4aab675ef6ef14ec4a8acb31e26fa5db0c88cb4",
+  "schema_version": "2.0",
+  "build_id": "48144724769-1",
+  "branch": "main",
+  "timestamp": "2026-12-08T19:40:14.7827528Z"
 }
