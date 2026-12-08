@@ -3463,10 +3463,19 @@ function New-WinConfigSupportBundle {
     <#
     .SYNOPSIS
         Creates a run, executes all collectors, and compresses the bundle ZIP:
-        support_<host>_<yyyyMMdd-HHmmss>_<runid>.zip
+        <ZipPrefix>_<host>_<yyyyMMdd-HHmmss>_<runid>.zip (ZipPrefix defaults to 'support')
+    .PARAMETER Attachments
+        Optional files the CALLER produced (BETA-REPORTER-001: the consented
+        screenshot and the reporter's beta.json), copied into attachments\ before
+        any collector runs. Keyed by the name to use in the bundle (leaf only;
+        separators are stripped); value = source path. A copy that fails is
+        recorded in AttachmentErrors and never stops the run (§3.1).
+    .PARAMETER ZipPrefix
+        File-name prefix. 'support' for the NO Support Tool; the beta reporter
+        passes 'beta' so a pasted name says which channel it came from.
     .OUTPUTS
         Hashtable: RunId, RunFolder, ZipPath (null only if packaging itself failed),
-        SizeBytes, CaseId, Manifest, Counts, Error
+        SizeBytes, CaseId, Manifest, Counts, Error, Attachments, AttachmentErrors
     #>
     [CmdletBinding()]
     param(
@@ -3475,12 +3484,16 @@ function New-WinConfigSupportBundle {
         [string]$ZengarRoot = $script:ZengarRootDefault,
         [string]$StagingRoot = $script:StagingRootDefault,
         [nullable[bool]]$ElevatedOverride = $null,
-        [scriptblock]$ProgressCallback = $null
+        [scriptblock]$ProgressCallback = $null,
+        [hashtable]$Attachments = $null,
+        [ValidatePattern('^[a-z]+$')]
+        [string]$ZipPrefix = 'support'
     )
 
     $result = @{
         RunId = $null; RunFolder = $null; ZipPath = $null; SizeBytes = $null
         CaseId = $null; Manifest = $null; Counts = $null; Error = $null
+        Attachments = @(); AttachmentErrors = @()
     }
 
     try {
@@ -3499,6 +3512,25 @@ function New-WinConfigSupportBundle {
         $result.RunId = $run.RunId
         $result.RunFolder = $run.RunFolder
 
+        # Attachments land BEFORE collection: a run that dies mid-collector
+        # still leaves the screenshot in the run folder.
+        if ($Attachments -and $Attachments.Count -gt 0) {
+            $attachDir = Join-Path $run.RunFolder 'attachments'
+            if (-not (Test-Path $attachDir)) { New-Item -ItemType Directory -Path $attachDir -Force | Out-Null }
+            foreach ($name in @($Attachments.Keys)) {
+                $leaf = ([string]$name -replace '\.\.', '' -replace '[\\/:*?"<>|\x00-\x1f]', '').Trim('.', ' ')
+                try {
+                    if (-not $leaf) { throw "invalid attachment name '$name'" }
+                    $src = [string]$Attachments[$name]
+                    if (-not (Test-Path -LiteralPath $src -PathType Leaf)) { throw "source not found: $src" }
+                    Copy-Item -LiteralPath $src -Destination (Join-Path $attachDir $leaf) -Force -ErrorAction Stop
+                    $result.Attachments += $leaf
+                } catch {
+                    $result.AttachmentErrors += "${name}: $($_.Exception.Message)"
+                }
+            }
+        }
+
         $collection = Invoke-WinConfigSupportCollection `
             -RunFolder $run.RunFolder `
             -RunId $run.RunId `
@@ -3516,7 +3548,7 @@ function New-WinConfigSupportBundle {
             -RunFolder $run.RunFolder `
             -ExportsRoot $run.ExportsRoot `
             -Label "$($env:COMPUTERNAME)_$stamp" `
-            -Prefix 'support'
+            -Prefix $ZipPrefix
         $result.ZipPath   = $pkg.ZipPath
         $result.SizeBytes = $pkg.SizeBytes
     } catch {

@@ -18,6 +18,9 @@
         "scripts/Invoke-DiagnosticConsole.ps1"  # Elevated console wrapper (imports Console.psm1)
         "scripts/Run-DISMRestoreHealth.ps1"     # DISM /Online /Cleanup-Image /RestoreHealth payload
         "scripts/Run-SFCScannow.ps1"            # sfc /scannow payload
+        # BETA-REPORTER-001: entry script the beta "Report NO Issue" stub
+        # (tools/beta-reporter) downloads from the dist and runs every time.
+        "src/BetaReporter/Report-Issue.ps1"
     )
 
     # Modules that MUST load successfully - application fails without these
