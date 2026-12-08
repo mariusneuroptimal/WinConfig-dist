@@ -127,9 +127,10 @@ $consent.TopMost = $true
 $cPanel = New-BetaPanel -Pad 14
 $consent.Controls.Add($cPanel)
 
-$cPanel.Controls.Add((New-BetaLabel -Text 'You will now collect information about the issue and send it to the Testing Team.'))
+$cPanel.Controls.Add((New-BetaLabel -Text "You are now ready to collect information about the issue you've encountered with NO4 and send it to the Testing Team."))
 $cPanel.Controls.Add((New-BetaLabel -Bold -Text 'Please leave any error messages open and make sure no personal information is visible on screen.'))
-$cPanel.Controls.Add((New-BetaLabel -Text 'The screenshot covers your whole screen (all monitors). Client session files are never collected.' -Bottom 14))
+$cPanel.Controls.Add((New-BetaLabel -Text 'The screenshot covers your whole screen (all monitors).'))
+$cPanel.Controls.Add((New-BetaLabel -Text 'After the information is collected and uploaded, please copy the name of the .zip and share it in the dedicated Teams thread (TBA).' -Bottom 14))
 $cPanel.Controls.Add((New-BetaLabel -Text 'What were you doing when it happened? (optional)' -Bottom 4))
 
 $txtNote = New-Object System.Windows.Forms.TextBox
@@ -298,7 +299,7 @@ $done.Controls.Add($dPanel)
 
 if ($uploaded) {
     $dPanel.Controls.Add((New-BetaLabel -Bold -Text 'Report sent to the Testing Team. Thank you!'))
-    $msg = if ($copied) { 'The report name below is already copied. Paste it (Ctrl+V) into your message to the Testing Team.' } else { 'Copy the report name below and paste it into your message to the Testing Team.' }
+    $msg = if ($copied) { 'The name of the .zip below is already copied. Paste it (Ctrl+V) in the dedicated Teams thread (TBA).' } else { 'Copy the name of the .zip below and share it in the dedicated Teams thread (TBA).' }
     $dPanel.Controls.Add((New-BetaLabel -Text $msg))
 } else {
     $dPanel.Controls.Add((New-BetaLabel -Bold -Text 'The report could NOT be sent.'))
