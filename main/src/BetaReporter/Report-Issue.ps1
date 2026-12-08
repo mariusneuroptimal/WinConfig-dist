@@ -37,7 +37,7 @@ param(
 Set-StrictMode -Off
 $ErrorActionPreference = 'Continue'
 
-$script:ReporterVersion = '1.0.0'
+$script:ReporterVersion = '1.0.1'
 $script:KeyRoot         = 'beta'
 $script:ZipPrefix       = 'beta'
 
@@ -119,6 +119,21 @@ try {
 # the dialog closes (Add-Type takes a second or two on first use).
 $grabReady = Initialize-WinConfigScreenGrab
 
+# DPI: powershell.exe is DPI-UNAWARE, so on a scaled display (Surface Pro 6 =
+# 2736x1824 at 200%) the screen grab sees the LOGICAL desktop (1368x912) and
+# copies only its top-left quarter of the real pixels. Beta report
+# 2026-12-08 (SP6) cut the error dialog in half. The capture switches only
+# its own thread to per-monitor-aware for the grab and switches back, so the
+# dialogs keep Windows' normal scaling. Returns the old context, or
+# IntPtr.Zero where the API is missing (before Windows 10 1607).
+$dpiReady = $false
+try {
+    if (-not ('BetaReporter.Dpi' -as [type])) {
+        Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; namespace BetaReporter { public static class Dpi { [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context); } }' -ErrorAction Stop
+    }
+    $dpiReady = $true
+} catch { $dpiReady = $false }
+
 # -----------------------------------------------------------------------------
 # 1. Consent, every run
 # -----------------------------------------------------------------------------
@@ -163,7 +178,7 @@ $consentedAt = [datetime]::Now
 # -----------------------------------------------------------------------------
 $workDir = Join-Path $env:TEMP ("NOBetaReporter-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Path $workDir -Force | Out-Null
-$shot = [ordered]@{ requested = ($choice -eq [System.Windows.Forms.DialogResult]::Yes); captured = $false; error = $null; bytes = $null; takenLocal = $null }
+$shot = [ordered]@{ requested = ($choice -eq [System.Windows.Forms.DialogResult]::Yes); captured = $false; error = $null; bytes = $null; pixels = $null; dpiAware = $false; takenLocal = $null }
 $attachments = @{}
 if ($shot.requested) {
     [System.Windows.Forms.Application]::DoEvents()
@@ -171,7 +186,20 @@ if ($shot.requested) {
     if ($grabReady) {
         try {
             $shotPath = Join-Path $workDir 'screenshot.jpg'
-            [WinConfigDiag.ScreenGrab]::CaptureVirtualScreenJpeg($shotPath, 80)
+            $oldDpi = [IntPtr]::Zero
+            # -4 = DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
+            if ($dpiReady) { try { $oldDpi = [BetaReporter.Dpi]::SetThreadDpiAwarenessContext([IntPtr](-4)) } catch { } }
+            try {
+                [WinConfigDiag.ScreenGrab]::CaptureVirtualScreenJpeg($shotPath, 80)
+            } finally {
+                if ($oldDpi -ne [IntPtr]::Zero) { [void][BetaReporter.Dpi]::SetThreadDpiAwarenessContext($oldDpi) }
+            }
+            $shot.dpiAware = ($oldDpi -ne [IntPtr]::Zero)
+            try {
+                $img = [System.Drawing.Image]::FromFile($shotPath)
+                $shot.pixels = "$($img.Width)x$($img.Height)"
+                $img.Dispose()
+            } catch { }
             $shot.captured = $true
             $shot.bytes = (Get-Item -LiteralPath $shotPath).Length
             $shot.takenLocal = [datetime]::Now.ToString('o')
