@@ -37,7 +37,7 @@ param(
 Set-StrictMode -Off
 $ErrorActionPreference = 'Continue'
 
-$script:ReporterVersion = '1.0.1'
+$script:ReporterVersion = '1.0.2'
 $script:KeyRoot         = 'beta'
 $script:ZipPrefix       = 'beta'
 
@@ -150,6 +150,7 @@ $cPanel.Controls.Add((New-BetaLabel -Text 'What were you doing when it happened?
 
 $txtNote = New-Object System.Windows.Forms.TextBox
 $txtNote.Multiline = $true
+$txtNote.AcceptsReturn = $true  # SUP4-37: Enter / Shift+Enter add a new line, never send
 $txtNote.Width = 520
 $txtNote.Height = 60
 $txtNote.MaxLength = 2000
@@ -163,9 +164,9 @@ $btnWithout = New-BetaButton -Text 'Send without screenshot' -Result ([System.Wi
 $btnCancel  = New-BetaButton -Text 'Cancel' -Result ([System.Windows.Forms.DialogResult]::Cancel)
 $cButtons.Controls.AddRange(@($btnWith, $btnWithout, $btnCancel))
 $cPanel.Controls.Add($cButtons)
-$consent.AcceptButton = $btnWith
+# SUP4-37: no AcceptButton - sending takes a deliberate click on one of the two send buttons.
 $consent.CancelButton = $btnCancel
-$consent.Add_Shown({ $this.Activate(); $btnWith.Focus() | Out-Null })
+$consent.Add_Shown({ $this.Activate(); $txtNote.Focus() | Out-Null })
 
 $choice = $consent.ShowDialog()
 $note = [string]$txtNote.Text
